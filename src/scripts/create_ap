@@ -2273,7 +2273,13 @@ if [[ $IEEE80211AC -eq 1 ]]; then
 fi
 
 if [[ $IEEE80211AX -eq 1 ]]; then
-    echo "ieee80211ax=1" >> $CONFDIR/hostapd.conf
+    # some distros (e.g. openSUSE) build hostapd without CONFIG_IEEE80211AX,
+    # in which case hostapd rejects the whole config on this key
+    if tr '\0' '\n' < "$HOSTAPD" 2>/dev/null | grep -qax 'ieee80211ax'; then
+        echo "ieee80211ax=1" >> $CONFDIR/hostapd.conf
+    else
+        echo "WARN: $HOSTAPD was built without 802.11ax support, disabling 802.11ax" >&2
+    fi
 fi
 
 if [[ -n "$VHT_CAPAB" ]]; then

@@ -456,7 +456,11 @@ const char* get_default_route_interface(){
 
 
 static int init_get_wifi_interface_list(){
-    const char* cmd="iw dev | awk '$1==\"Interface\"{print $2}' ";
+    /* iw lives in /usr/sbin on some distros (e.g. openSUSE) which is not in a
+       normal user's PATH; fall back to sysfs if iw is unavailable */
+    const char* cmd="PATH=\"$PATH:/usr/sbin:/sbin\"; "
+                    "if command -v iw >/dev/null 2>&1; then iw dev | awk '$1==\"Interface\"{print $2}'; "
+                    "else for d in /sys/class/net/*/phy80211; do [ -e \"$d\" ] && basename \"$(dirname \"$d\")\"; done; fi ";
 
     FILE *fp;
 
